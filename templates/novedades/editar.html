@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Novedad{% endblock %}
+
+{% block content %}
+<section style="max-width: 900px; margin: 20px auto; padding: 0 16px;">
+    <h2 style="margin-bottom: 16px;">Editar Novedad #{{ novedad.id_novedad }}</h2>
+
+    <form method="post" action="{% url 'reporte_monitoreo:actualizar_novedad' novedad.id_novedad %}" style="display: grid; gap: 12px;">
+        {% csrf_token %}
+
+        <label>Titulo</label>
+        <input type="text" name="titulo" value="{{ novedad.titulo }}" required>
+
+        <label>Descripcion</label>
+        <textarea name="descripcion" rows="4" required>{{ novedad.descripcion }}</textarea>
+
+        <label>Tipo</label>
+        <select name="tipo" required>
+            <option value="Urgente" {% if novedad.tipo == 'Urgente' %}selected{% endif %}>Urgente</option>
+            <option value="Incidencia" {% if novedad.tipo == 'Incidencia' %}selected{% endif %}>Incidencia</option>
+            <option value="Aviso" {% if novedad.tipo == 'Aviso' %}selected{% endif %}>Aviso</option>
+        </select>
+
+        <label>Estado</label>
+        <select name="estado" required>
+            <option value="Pendiente" {% if novedad.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+            <option value="En proceso" {% if novedad.estado == 'En proceso' %}selected{% endif %}>En proceso</option>
+            <option value="Resuelto" {% if novedad.estado == 'Resuelto' %}selected{% endif %}>Resuelto</option>
+        </select>
+
+        <label>Instructor</label>
+        <select name="id_instructor" required>
+            <option value="">Seleccionar...</option>
+            {% for instructor in instructores %}
+                <option value="{{ instructor.id_usuario }}" {% if novedad.id_instructor and novedad.id_instructor.id_usuario == instructor.id_usuario %}selected{% endif %}>
+                    {{ instructor.nombre }} {{ instructor.apellido }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Ficha (opcional)</label>
+        <select name="id_ficha">
+            <option value="">Sin ficha</option>
+            {% for ficha in fichas %}
+                <option value="{{ ficha.id_ficha }}" {% if novedad.id_ficha and novedad.id_ficha.id_ficha == ficha.id_ficha %}selected{% endif %}>
+                    {{ ficha.numeroficha|default:ficha.numero_ficha }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <button type="submit">Actualizar</button>
+            <a href="{% url 'reporte_monitoreo:listar_novedades' %}">Volver al listado</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

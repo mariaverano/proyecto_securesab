@@ -348,6 +348,15 @@ function getIconoMotivo(tipo) {
 
 function formatFecha(fecha) {
     const opciones = { day: '2-digit', month: 'short', year: 'numeric' };
+
+    if (!fecha) return '';
+
+    // Evita desfase por zona horaria cuando la fecha viene como YYYY-MM-DD.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+        const [anio, mes, dia] = fecha.split('-').map(Number);
+        return new Date(anio, mes - 1, dia).toLocaleDateString('es-ES', opciones);
+    }
+
     return new Date(fecha).toLocaleDateString('es-ES', opciones);
 }
 

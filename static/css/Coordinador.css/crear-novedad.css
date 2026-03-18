@@ -655,6 +655,12 @@
 }
 
 /* ===== Modal ===== */
+.nov-modal *,
+.nov-modal *::before,
+.nov-modal *::after {
+    box-sizing: border-box;
+}
+
 .nov-modal {
     display: none;
     position: fixed;
@@ -668,6 +674,8 @@
     justify-content: center;
     align-items: center;
     padding: 1rem;
+    box-sizing: border-box;
+    overflow: hidden;
     animation: fadeIn 0.3s ease;
 }
 
@@ -684,12 +692,13 @@
     background: white;
     border-radius: var(--novedad-radius);
     width: 100%;
-    max-width: 600px;
+    max-width: 620px;
     max-height: 90vh;
     display: flex;
     flex-direction: column;
     box-shadow: var(--novedad-shadow-lg);
     animation: slideUp 0.3s ease;
+    overflow: hidden;
 }
 
 @keyframes slideUp {
@@ -763,13 +772,17 @@
 .nov-form-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
 }
 
 .nov-form-group {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .nov-form-group.full-width {
@@ -793,12 +806,15 @@
 .nov-form-group input,
 .nov-form-group select,
 .nov-form-group textarea {
-    padding: 0.875rem 1rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.75rem 1rem;
     border: 2px solid var(--novedad-border);
     border-radius: var(--novedad-radius-sm);
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     transition: all 0.3s ease;
     background: var(--novedad-bg);
+    min-width: 0;
 }
 
 .nov-form-group input:focus,
@@ -811,7 +827,7 @@
 }
 
 .nov-form-group textarea {
-    min-height: 100px;
+    min-height: 90px;
     resize: vertical;
 }
 
@@ -826,6 +842,10 @@
 /* Input file */
 .nov-file-input {
     position: relative;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
 .nov-file-input input[type="file"] {
@@ -849,6 +869,11 @@
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.3s ease;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .nov-file-label:hover {
