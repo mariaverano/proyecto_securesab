@@ -34,13 +34,49 @@ function initDashboardCharts() {
             new Chart(document.getElementById('asistenciasChart'), {
                 type: 'bar',
                 data: {
-                    labels: ['Sede presentes', 'Ambiente presentes', 'Ambiente ausentes'],
-                    datasets: [{
-                        label: 'Hoy',
-                        data: data.asistencias?.data || [0, 0, 0],
-                        backgroundColor: ['#10b981', '#3b82f6', '#ef4444'],
-                        borderRadius: 8
-                    }]
+                    labels: data.labels_semana || ['Lun', 'Mar', 'Mie', 'Jue', 'Vie'],
+                    datasets: [
+                        {
+                            label: 'Presentes',
+                            data: data.presentes_semana || [0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Ausentes',
+                            data: data.ausentes_semana || [0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Tardanzas',
+                            data: data.tardanzas_semana || [0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
                 }
             });
         }
@@ -50,13 +86,22 @@ function initDashboardCharts() {
             new Chart(document.getElementById('novedadesChart'), {
                 type: 'doughnut',
                 data: {
-                    labels: ['Pendiente', 'En proceso', 'Cerrado'],
+                    labels: ['Pendientes', 'En proceso', 'Resueltas'],
                     datasets: [{
-                        data: data.novedades?.data || [0, 0, 0],
+                        data: data.novedades || [0, 0, 0],
                         backgroundColor: ['#f59e0b', '#3b82f6', '#10b981']
                     }]
                 },
-                options: { cutout: '60%' }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
             });
         }
 

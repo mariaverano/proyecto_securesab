@@ -23,7 +23,7 @@
                 <div class="user-menu-container">
                     <div class="user-menu" id="userMenuBtn">
                         <i class="fas fa-user-circle user-photo"></i>
-                        <span class="user-name">Juan Coordinador</span>
+                        <span class="user-name">{{ coordinador_nombre }}</span>
                         <i class="fas fa-chevron-down" style="font-size: 0.7rem; color: #94a3b8;"></i>
                     </div>
                     <div class="user-dropdown" id="userDropdown">
@@ -63,12 +63,12 @@
             <div class="dash-header">
                 <div class="dash-welcome">
                     <div class="dash-welcome-text">
-                        <h1>¡Bienvenido, Juan! 👋</h1>
+                        <h1>¡Bienvenido, {{ coordinador_primer_nombre }}! 👋</h1>
                         <p>Aquí tienes el resumen de tu centro de formación</p>
                     </div>
                     <div class="dash-welcome-date">
-                        <div class="date-day">21</div>
-                        <div class="date-month">Febrero 2026</div>
+                        <div class="date-day" id="dateDay">{% now "d" %}</div>
+                        <div class="date-month" id="dateMonth">{% now "F Y" %}</div>
                     </div>
                 </div>
             </div>
@@ -80,10 +80,10 @@
                         <i class="fas fa-folder-open"></i>
                     </div>
                     <div class="dash-kpi-info">
-                        <span class="dash-kpi-value" id="totalFichas">12</span>
+                        <span class="dash-kpi-value" id="totalFichas">{{ total_fichas_activas }}</span>
                         <span class="dash-kpi-label">Fichas Activas</span>
                         <span class="dash-kpi-trend up">
-                            <i class="fas fa-arrow-up"></i> 2 nuevas este mes
+                            <i class="fas fa-database"></i> Dato en tiempo real
                         </span>
                     </div>
                 </div>
@@ -92,10 +92,10 @@
                         <i class="fas fa-user-graduate"></i>
                     </div>
                     <div class="dash-kpi-info">
-                        <span class="dash-kpi-value" id="totalAprendices">245</span>
+                        <span class="dash-kpi-value" id="totalAprendices">{{ total_aprendices }}</span>
                         <span class="dash-kpi-label">Total Aprendices</span>
                         <span class="dash-kpi-trend up">
-                            <i class="fas fa-arrow-up"></i> +12 este mes
+                            <i class="fas fa-database"></i> Dato en tiempo real
                         </span>
                     </div>
                 </div>
@@ -104,10 +104,10 @@
                         <i class="fas fa-user-check"></i>
                     </div>
                     <div class="dash-kpi-info">
-                        <span class="dash-kpi-value" id="presentesSedeHoy">198</span>
+                        <span class="dash-kpi-value" id="presentesSedeHoy">{{ presentes_sede_hoy }}</span>
                         <span class="dash-kpi-label">Presentes Hoy</span>
                         <span class="dash-kpi-trend up">
-                            <i class="fas fa-check"></i> 80.8% asistencia
+                            <i class="fas fa-check"></i> {{ porcentaje_asistencia_hoy }}% asistencia
                         </span>
                     </div>
                 </div>
@@ -116,7 +116,7 @@
                         <i class="fas fa-file-signature"></i>
                     </div>
                     <div class="dash-kpi-info">
-                        <span class="dash-kpi-value" id="justPendientes">8</span>
+                        <span class="dash-kpi-value" id="justPendientes">{{ justificaciones_pendientes }}</span>
                         <span class="dash-kpi-label">Justificaciones Pendientes</span>
                         <span class="dash-kpi-trend down">
                             <i class="fas fa-clock"></i> Requieren atención
@@ -224,106 +224,22 @@
     </main>
 
     <!-- Scripts -->
-    <script src="{% static 'js/Coordinador.js/LogicaC.js' %}"></script>
+    <script src="{% static 'js/Coordinador.js/LogicaC.js' %}?v=3"></script>
     <script>
-        // Inicializar sidebar toggle
-        initSidebarToggle();
+        window.dashboardData = JSON.parse('{{ dashboard_data_json|escapejs }}');
 
-        // Gráfico de Asistencia Semanal
-        const ctxAsistencia = document.getElementById('asistenciasChart').getContext('2d');
-        new Chart(ctxAsistencia, {
-            type: 'bar',
-            data: {
-                labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
-                datasets: [
-                    {
-                        label: 'Presentes',
-                        data: [190, 185, 195, 198, 192],
-                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                        borderRadius: 6
-                    },
-                    {
-                        label: 'Ausentes',
-                        data: [25, 30, 20, 22, 28],
-                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
-                        borderRadius: 6
-                    },
-                    {
-                        label: 'Tardanzas',
-                        data: [30, 30, 30, 25, 25],
-                        backgroundColor: 'rgba(245, 158, 11, 0.8)',
-                        borderRadius: 6
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: 'rgba(0,0,0,0.05)'
-                        }
-                    },
-                    x: {
-                        grid: {
-                            display: false
-                        }
-                    }
-                }
-            }
-        });
+        (function updateDashboardDate() {
+            const dayEl = document.getElementById('dateDay');
+            const monthEl = document.getElementById('dateMonth');
+            if (!dayEl || !monthEl) return;
 
-        // Gráfico de Novedades
-        const ctxNovedades = document.getElementById('novedadesChart').getContext('2d');
-        new Chart(ctxNovedades, {
-            type: 'doughnut',
-            data: {
-                labels: ['Pendientes', 'En Proceso', 'Resueltas'],
-                datasets: [{
-                    data: [5, 3, 12],
-                    backgroundColor: [
-                        'rgba(245, 158, 11, 0.9)',
-                        'rgba(59, 130, 246, 0.9)',
-                        'rgba(16, 185, 129, 0.9)'
-                    ],
-                    borderWidth: 0,
-                    cutout: '70%'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }
-        });
+            const now = new Date();
+            dayEl.textContent = String(now.getDate()).padStart(2, '0');
 
-        // User Dropdown
-        const userMenuBtn = document.getElementById('userMenuBtn');
-        const userDropdown = document.getElementById('userDropdown');
-        
-        userMenuBtn.addEventListener('click', function(e) {
-            e.stopPropagation();
-            userMenuBtn.classList.toggle('active');
-            userDropdown.classList.toggle('active');
-        });
-        
-        document.addEventListener('click', function(e) {
-            if (!userMenuBtn.contains(e.target) && !userDropdown.contains(e.target)) {
-                userMenuBtn.classList.remove('active');
-                userDropdown.classList.remove('active');
-            }
-        });
+            const month = now.toLocaleString('es-CO', { month: 'long' });
+            const monthCap = month.charAt(0).toUpperCase() + month.slice(1);
+            monthEl.textContent = monthCap + ' ' + now.getFullYear();
+        })();
     </script>
 </body>
 </html>

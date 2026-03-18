@@ -242,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function() {
 // Función para cargar fichas desde la API
 // ========================================
 async function cargarFichasDesdeAPI() {
-    console.log('🔄 Cargando fichas desde la base de datos...');
+    console.log(' Cargando fichas desde la base de datos...');
     try {
         const response = await fetch('/api/fichas/');
         const data = await response.json();
@@ -261,12 +261,12 @@ async function cargarFichasDesdeAPI() {
                     selectFicha.appendChild(option);
                 });
                 
-                console.log(`✅ ${data.fichas.length} fichas cargadas exitosamente`);
+                console.log(` ${data.fichas.length} fichas cargadas exitosamente`);
             }
         } else {
-            console.error('❌ Error en la respuesta de la API:', data.message || 'Sin mensaje');
+            console.error(' Error en la respuesta de la API:', data.message || 'Sin mensaje');
         }
     } catch (error) {
-        console.error('❌ Error al cargar fichas desde la API:', error);
+        console.error(' Error al cargar fichas desde la API:', error);
     }
 }

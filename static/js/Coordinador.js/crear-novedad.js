@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initFiltros();
     initModal();
     initToastContainer();
+    initExportLinks();
 });
 
 // =====================================================
@@ -199,7 +200,7 @@ function renderTabla(datos = novedadesData) {
             </td>
             <td class="nov-adjunto-cell">
                 ${novedad.archivo 
-                    ? `<a href="#" class="nov-adjunto-link" title="${novedad.archivo}"><i class="fas fa-paperclip"></i> ${getFileIcon(novedad.archivo)}</a>` 
+                    ? `<a href="/novedades/${novedad.id}/adjunto/" target="_blank" class="nov-adjunto-link" title="Ver adjunto: ${novedad.archivo}"><i class="fas fa-paperclip"></i> ${getFileIcon(novedad.archivo)}</a>` 
                     : `<span class="nov-sin-adjunto">-</span>`
                 }
             </td>
@@ -249,6 +250,15 @@ function getFileIcon(archivo) {
 
 function formatearFecha(fecha) {
     const opciones = { day: '2-digit', month: 'short', year: 'numeric' };
+
+    if (!fecha) return '';
+
+    // Evita desfase por zona horaria cuando llega en formato YYYY-MM-DD.
+    if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+        const [anio, mes, dia] = fecha.split('-').map(Number);
+        return new Date(anio, mes - 1, dia).toLocaleDateString('es-ES', opciones);
+    }
+
     return new Date(fecha).toLocaleDateString('es-ES', opciones);
 }
 
@@ -390,12 +400,9 @@ function abrirModalNueva() {
     document.querySelectorAll('.error-message').forEach(el => el.remove());
     document.querySelectorAll('.form-error').forEach(el => el.classList.remove('form-error'));
     
-    // Resetear label del archivo
-    const fileLabel = document.querySelector('.nov-file-label span');
-    if (fileLabel) {
-        fileLabel.textContent = 'Arrastra o haz clic para adjuntar archivo';
-        fileLabel.style.color = '';
-    }
+    // Resetear visibilidad de adjunto actual
+    const adjuntoActual = document.getElementById('adjuntoActual');
+    if (adjuntoActual) adjuntoActual.style.display = 'none';
     
     if (modal) modal.classList.add('active');
 }
@@ -433,6 +440,17 @@ function editarNovedad(id) {
     
     llenarFormulario(novedad);
     deshabilitarFormulario(false);
+    
+    // Mostrar adjunto actual si existe
+    const adjuntoActual = document.getElementById('adjuntoActual');
+    const adjuntoLink = document.getElementById('adjuntoLink');
+    if (adjuntoActual && adjuntoLink && novedad.archivo) {
+        adjuntoActual.style.display = 'block';
+        adjuntoLink.href = `/novedades/${novedad.id}/adjunto/`;
+        document.getElementById('adjuntoNombre').textContent = `Ver adjunto: ${novedad.archivo}`;
+    } else if (adjuntoActual) {
+        adjuntoActual.style.display = 'none';
+    }
     
     if (modal) modal.classList.add('active');
 }
@@ -506,89 +524,47 @@ async function guardarNovedad(e) {
     const form = e.target;
     const btnGuardar = document.getElementById('novModalSave');
     
-    // Deshabilitar botón mientras se procesa
     if (btnGuardar) {
         btnGuardar.disabled = true;
         btnGuardar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...';
     }
     
-    // Obtener archivo adjunto
-    const archivoInput = form.querySelector('[name="archivo"]');
-    let archivoNombre = null;
-    if (archivoInput && archivoInput.files && archivoInput.files.length > 0) {
-        archivoNombre = archivoInput.files[0].name;
+    // Usar FormData para enviar archivos reales
+    const formData = new FormData(form);
+    
+    // El 'novedad_id' se pone en el input hidden si lo necesitas, o se usa de la variable global
+    if (modoEdicion && novedadSeleccionada) {
+        formData.append('id', novedadSeleccionada.id);
     }
-    
-    // Obtener respuesta
-    const respuestaField = form.querySelector('[name="respuesta"]');
-    const respuesta = respuestaField ? respuestaField.value.trim() : '';
-    
-    const datos = {
-        id_ficha: form.querySelector('[name="id_ficha"]').value || null,
-        id_instructor: form.querySelector('[name="id_instructor"]').value,
-        titulo: form.querySelector('[name="titulo"]').value,
-        descripcion: form.querySelector('[name="descripcion"]').value,
-        tipo: form.querySelector('[name="tipo"]').value,
-        estado: form.querySelector('[name="estado"]').value,
-        respuesta: respuesta || '',
-        archivo: archivoNombre || ''
-    };
 
     try {
-        if (modoEdicion && novedadSeleccionada) {
-            // Actualizar existente
-            const response = await fetch(`/api/novedades/${novedadSeleccionada.id}/`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(datos)
-            });
-            
-            const result = await response.json();
-            
-            if (result.success) {
-                mostrarToast('success', 'Novedad actualizada', 'Los cambios se guardaron correctamente');
-                await cargarNovedades();
-                cerrarModal();
-            } else {
-                // Manejar errores de validación
-                if (result.errors) {
-                    mostrarErroresValidacion(result.errors);
-                } else {
-                    mostrarToast('error', 'Error', result.message || 'No se pudo actualizar la novedad');
-                }
-            }
+        let url = modoEdicion ? `/api/novedades/${novedadSeleccionada.id}/` : '/api/novedades/crear/';
+        
+        // Usamos POST para ambos casos ya que multipart/form-data funciona mejor con POST
+        // y modificamos el backend para aceptar POST en actualizar
+        const response = await fetch(url, {
+            method: 'POST',
+            body: formData,
+            // NOTA: No poner Content-Type, el navegador lo pone automáticamente con el boundary correcto
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            mostrarToast('success', modoEdicion ? 'Novedad actualizada' : 'Novedad creada', result.message);
+            await cargarNovedades();
+            cerrarModal();
         } else {
-            // Crear nueva
-            const response = await fetch('/api/novedades/crear/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(datos)
-            });
-            
-            const result = await response.json();
-            
-            if (result.success) {
-                mostrarToast('success', 'Novedad creada', 'La novedad se registró correctamente');
-                await cargarNovedades();
-                cerrarModal();
+            if (result.errors) {
+                mostrarErroresValidacion(result.errors);
             } else {
-                // Manejar errores de validación
-                if (result.errors) {
-                    mostrarErroresValidacion(result.errors);
-                } else {
-                    mostrarToast('error', 'Error', result.message || 'No se pudo crear la novedad');
-                }
+                mostrarToast('error', 'Error', result.message || 'Error al procesar la solicitud');
             }
         }
     } catch (error) {
         console.error('Error al guardar novedad:', error);
         mostrarToast('error', 'Error', 'Error de conexión con el servidor');
     } finally {
-        // Rehabilitar botón
         if (btnGuardar) {
             btnGuardar.disabled = false;
             btnGuardar.innerHTML = '<i class="fas fa-save"></i> Guardar';
@@ -705,29 +681,51 @@ function mostrarToast(tipo, titulo, mensaje) {
 // =====================================================
 // EXPORTAR
 // =====================================================
-function exportarCSV() {
-    const headers = ['Fecha', 'Ficha', 'Título', 'Descripción', 'Instructor', 'Tipo', 'Estado'];
-    const rows = novedadesData.map(n => [
-        n.fecha,
-        n.ficha,
-        `"${n.titulo}"`,
-        `"${n.descripcion}"`,
-        n.instructor,
-        n.tipo,
-        n.estado
-    ]);
+function obtenerParametrosFiltros() {
+    const params = new URLSearchParams();
 
-    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `novedades_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-    
-    URL.revokeObjectURL(url);
-    mostrarToast('success', 'Exportación exitosa', 'El archivo CSV se descargó correctamente');
+    const search = document.getElementById('novSearchInput')?.value?.trim() || '';
+    const estado = document.getElementById('filtroEstado')?.value || '';
+    const tipo = document.getElementById('filtroTipo')?.value || '';
+
+    if (search) params.append('search', search);
+    if (estado) params.append('estado', estado);
+    if (tipo) params.append('tipo', tipo);
+
+    return params.toString();
+}
+
+function exportarNovedadesExcel() {
+    const query = obtenerParametrosFiltros();
+    const url = query ? `/api/novedades/export/excel/?${query}` : '/api/novedades/export/excel/';
+    window.location.href = url;
+    mostrarToast('success', 'Exportación iniciada', 'Se está descargando el archivo Excel');
+}
+
+function exportarNovedadesPDF() {
+    const query = obtenerParametrosFiltros();
+    const url = query ? `/api/novedades/export/pdf/?${query}` : '/api/novedades/export/pdf/';
+    window.location.href = url;
+    mostrarToast('success', 'Exportación iniciada', 'Se está descargando el archivo PDF');
+}
+
+function initExportLinks() {
+    const excelLink = document.getElementById('btnExportExcel');
+    const pdfLink = document.getElementById('btnExportPDF');
+
+    if (excelLink) {
+        excelLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            exportarNovedadesExcel();
+        });
+    }
+
+    if (pdfLink) {
+        pdfLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            exportarNovedadesPDF();
+        });
+    }
 }
 
 // Agregar animación de salida para toast

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Listado de Novedades{% endblock %}
+
+{% block content %}
+<section style="max-width: 1100px; margin: 20px auto; padding: 0 16px;">
+    <h2 style="margin-bottom: 16px;">Listado de Novedades</h2>
+
+    <form method="get" action="{% url 'reporte_monitoreo:listar_novedades' %}" style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <input
+            type="text"
+            name="search"
+            value="{{ request.GET.search }}"
+            placeholder="Buscar por titulo"
+            style="flex: 1; padding: 8px;"
+        >
+        <button type="submit" style="padding: 8px 12px;">Buscar</button>
+        <a href="{% url 'reporte_monitoreo:crear_novedad_form' %}" style="padding: 8px 12px; text-decoration: none; border: 1px solid #444;">Crear Novedad</a>
+    </form>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">ID</th>
+                    <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Titulo</th>
+                    <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Descripcion</th>
+                    <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Tipo</th>
+                    <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Estado</th>
+                    <th style="text-align: left; border-bottom: 1px solid #ddd; padding: 8px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for novedad in novedades %}
+                <tr>
+                    <td style="border-bottom: 1px solid #eee; padding: 8px;">{{ novedad.id_novedad }}</td>
+                    <td style="border-bottom: 1px solid #eee; padding: 8px;">{{ novedad.titulo }}</td>
+                    <td style="border-bottom: 1px solid #eee; padding: 8px;">{{ novedad.descripcion }}</td>
+                    <td style="border-bottom: 1px solid #eee; padding: 8px;">{{ novedad.tipo }}</td>
+                    <td style="border-bottom: 1px solid #eee; padding: 8px;">{{ novedad.estado }}</td>
+                    <td style="border-bottom: 1px solid #eee; padding: 8px; display: flex; gap: 8px;">
+                        <a href="{% url 'reporte_monitoreo:actualizar_novedad' novedad.id_novedad %}">Editar</a>
+                        <form method="post" action="{% url 'reporte_monitoreo:eliminar_novedad' novedad.id_novedad %}" onsubmit="return confirm('¿Eliminar esta novedad?');">
+                            {% csrf_token %}
+                            <button type="submit">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 12px;">No hay novedades registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

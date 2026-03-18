@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de Novedades</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 10px;
+            color: #222;
+        }
+
+        .header {
+            margin-bottom: 14px;
+            border-bottom: 1px solid #d9d9d9;
+            padding-bottom: 8px;
+        }
+
+        .title {
+            font-size: 17px;
+            font-weight: bold;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .meta {
+            margin-top: 6px;
+            color: #475569;
+        }
+
+        .filters {
+            margin: 10px 0 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 8px;
+        }
+
+        .filters p {
+            margin: 3px 0;
+        }
+
+        .tag {
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 5px;
+            word-wrap: break-word;
+        }
+
+        th {
+            background: #0b7f14;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 9px;
+        }
+
+        td {
+            font-size: 8.7px;
+        }
+
+        .empty {
+            margin-top: 18px;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #334155;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">Reporte de Novedades</h1>
+        <div class="meta">Generado: {{ generado|date:"Y-m-d H:i" }} | Total registros: {{ total }}</div>
+    </div>
+
+    <div class="filters">
+        <p><span class="tag">Busqueda:</span> {{ filtros.search|default:"Todos" }}</p>
+        <p><span class="tag">Estado:</span> {{ filtros.estado|default:"Todos" }}</p>
+        <p><span class="tag">Tipo:</span> {{ filtros.tipo|default:"Todos" }}</p>
+    </div>
+
+    {% if filas %}
+    <table>
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Ficha</th>
+                <th>Titulo</th>
+                <th>Descripcion</th>
+                <th>Respuesta</th>
+                <th>Instructor</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fila in filas %}
+            <tr>
+                <td>{{ fila.Fecha }}</td>
+                <td>{{ fila.Ficha }}</td>
+                <td>{{ fila.Titulo }}</td>
+                <td>{{ fila.Descripcion }}</td>
+                <td>{{ fila.Respuesta }}</td>
+                <td>{{ fila.Instructor }}</td>
+                <td>{{ fila.Tipo }}</td>
+                <td>{{ fila.Estado }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">No hay novedades con los filtros aplicados.</div>
+    {% endif %}
+</body>
+</html>
